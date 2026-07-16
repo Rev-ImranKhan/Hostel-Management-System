@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HostelEase — Hostel Management System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--bg2:#0f0f1a;--bg3:#141420;--bg4:#1a1a28;
+  --border:#1e1e30;--border2:#252540;
+  --teal:#0d9488;--teal2:#14b8a6;--teal3:#5eead4;
+  --amber:#f59e0b;--amber2:#fbbf24;
+  --green:#10b981;--red:#ef4444;--blue:#3b82f6;--purple:#8b5cf6;
+  --text:#e8e8f0;--text2:#8888aa;--text3:#44445a;
+  --card:#0f0f1a;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--teal);border-radius:3px}
+
+/* ══ AUTH ══ */
+.auth-pg{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;z-index:100}
+.auth-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(13,148,136,0.08) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.auth-card{position:relative;z-index:1;width:100%;max-width:420px}
+.auth-logo{text-align:center;margin-bottom:32px}
+.logo-ico{width:78px;height:78px;background:linear-gradient(135deg,#0a3030,var(--teal));border-radius:22px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 0 48px rgba(13,148,136,0.3)}
+.logo-name{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:#fff;letter-spacing:-0.5px}
+.logo-sub{color:var(--text3);font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-top:6px}
+.auth-box{background:var(--bg3);border:1px solid var(--border);border-radius:24px;padding:36px}
+.auth-tabs{display:flex;background:var(--bg4);border-radius:12px;padding:4px;margin-bottom:28px;gap:3px}
+.auth-tab{flex:1;padding:10px;border-radius:9px;border:none;background:transparent;color:var(--text3);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;transition:all 0.2s}
+.auth-tab.active{background:linear-gradient(135deg,#0a3030,var(--teal));color:#fff;box-shadow:0 4px 16px rgba(13,148,136,0.25)}
+.f-lbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px;margin-top:14px}
+.f-inp{width:100%;padding:12px 14px;background:var(--bg4);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none;font-family:inherit;transition:border 0.2s}
+.f-inp:focus{border-color:var(--teal)}
+.f-inp.invalid{border-color:var(--red)}
+.f-inp::placeholder{color:var(--text3)}
+.pass-wr{position:relative}
+.pass-wr .f-inp{padding-right:44px}
+.eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px}
+.auth-btn{width:100%;padding:14px;background:linear-gradient(135deg,#0a3030,var(--teal));color:#fff;border:none;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;margin-top:20px;box-shadow:0 4px 24px rgba(13,148,136,0.3);transition:all 0.2s}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(13,148,136,0.4)}
+.demo-creds{margin-top:20px;background:rgba(13,148,136,0.05);border:1px solid rgba(13,148,136,0.12);border-radius:12px;padding:14px}
+.demo-creds-title{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.demo-creds p{font-size:12px;color:var(--text2);line-height:2.2}
+.demo-creds b{color:var(--teal3)}
+.a-alert{border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin-top:14px;display:none}
+.a-alert.error{background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+.a-alert.success{background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.2)}
+.hint{font-size:11px;margin-top:3px;display:none}
+.hint.show{display:block}.hint.ok{color:var(--green)}.hint.err{color:var(--red)}
+
+/* ══ APP ══ */
+.app{display:none;min-height:100vh}
+.sidebar{width:255px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto}
+.sb-brand{padding:22px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sb-ico{width:42px;height:42px;background:linear-gradient(135deg,#0a3030,var(--teal));border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 0 16px rgba(13,148,136,0.2)}
+.sb-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:#fff;letter-spacing:-0.3px}
+.sb-sub{font-size:9px;color:var(--teal3);font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.sb-sec{padding:16px 14px 5px;font-size:9px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:2px}
+.sb-nav{padding:0 8px}
+.nav-item{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;cursor:pointer;background:transparent;color:var(--text3);font-weight:600;font-size:13px;margin-bottom:2px;border-left:3px solid transparent;font-family:inherit;text-align:left;transition:all 0.15s}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+.nav-item.active{background:rgba(13,148,136,0.1);color:var(--teal3);border-left-color:var(--teal)}
+.nav-item .nb{margin-left:auto;background:var(--red);color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:800}
+.nav-item .nb.amber{background:var(--amber)}
+.sb-bottom{margin-top:auto;padding:14px 8px}
+.user-card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;padding:14px}
+.user-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.user-av{width:38px;height:38px;background:linear-gradient(135deg,#0a3030,var(--teal));border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;flex-shrink:0}
+.user-nm{font-size:13px;color:var(--text);font-weight:700}
+.role-tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase}
+.rt-admin{background:rgba(245,158,11,0.15);color:var(--amber2)}
+.rt-student{background:rgba(13,148,136,0.15);color:var(--teal3)}
+.signout{width:100%;padding:8px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.15);border-radius:9px;color:var(--red);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
+.signout:hover{background:rgba(239,68,68,0.15)}
+
+/* ══ MAIN ══ */
+.main{margin-left:255px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#fff}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-pill{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--text2);font-weight:600}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.content{flex:1;padding:28px}
+
+/* ══ PAGES ══ */
+.page{display:none}.page.active{display:block}
+.pg-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap}
+.pg-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:#fff}
+.pg-sub{color:var(--text3);font-size:13px;margin-top:3px}
+
+/* ══ STATS ══ */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;align-items:center;gap:14px;transition:all 0.2s}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.stat-ico{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.stat-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:#fff;line-height:1}
+.stat-lbl{font-size:12px;color:var(--text2);margin-top:3px;font-weight:600}
+.stat-sub{font-size:11px;margin-top:3px;font-weight:600}
+
+/* ══ ROOM MAP ══ */
+.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.room-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:18px;cursor:pointer;transition:all 0.2s}
+.room-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.room-card.available{border-color:rgba(16,185,129,0.3)}
+.room-card.occupied{border-color:rgba(239,68,68,0.3)}
+.room-card.partial{border-color:rgba(245,158,11,0.3)}
+.room-card.maintenance{border-color:rgba(100,100,100,0.3)}
+.room-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff}
+.room-type{font-size:12px;color:var(--text2);margin-top:2px;font-weight:600}
+.room-occ{font-size:12px;margin-top:8px;font-weight:700}
+.room-rent{font-size:13px;color:var(--teal3);font-weight:700;margin-top:4px}
+.occ-bar{background:var(--bg4);border-radius:6px;height:6px;margin-top:8px;overflow:hidden}
+.occ-fill{height:100%;border-radius:6px;transition:width 0.6s ease}
+.fill-green{background:linear-gradient(90deg,#065f46,var(--green))}
+.fill-amber{background:linear-gradient(90deg,#854d0e,var(--amber))}
+.fill-red{background:linear-gradient(90deg,#7f1d1d,var(--red))}
+
+/* ══ TABLE ══ */
+.tbl-box{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.tbl-hd{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.tbl-hd-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#fff}
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+thead tr{background:rgba(13,148,136,0.05)}
+th{padding:12px 16px;text-align:left;font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid rgba(30,30,48,0.6);font-size:13px;color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.015)}
+.td-main{font-weight:700;color:var(--text)}
+.td-row{display:flex;align-items:center;gap:9px}
+.td-av{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0a3030,var(--teal));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+.no-data{padding:44px;text-align:center;color:var(--text3);font-size:14px}
+.act-btns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ══ BADGES ══ */
+.badge{border-radius:20px;padding:3px 11px;font-size:11px;font-weight:700;display:inline-block}
+.b-available{background:rgba(16,185,129,0.12);color:var(--green)}
+.b-occupied{background:rgba(239,68,68,0.1);color:var(--red)}
+.b-partial{background:rgba(245,158,11,0.12);color:var(--amber2)}
+.b-maintenance{background:rgba(100,100,100,0.15);color:var(--text3)}
+.b-paid{background:rgba(16,185,129,0.12);color:var(--green)}
+.b-pending{background:rgba(245,158,11,0.12);color:var(--amber2)}
+.b-overdue{background:rgba(239,68,68,0.1);color:var(--red)}
+.b-open{background:rgba(239,68,68,0.1);color:var(--red)}
+.b-inprogress{background:rgba(245,158,11,0.12);color:var(--amber2)}
+.b-resolved{background:rgba(16,185,129,0.12);color:var(--green)}
+.b-approved{background:rgba(16,185,129,0.12);color:var(--green)}
+.b-rejected{background:rgba(239,68,68,0.1);color:var(--red)}
+.b-checkedin{background:rgba(13,148,136,0.12);color:var(--teal3)}
+.b-checkedout{background:rgba(100,100,100,0.15);color:var(--text3)}
+.b-active{background:rgba(16,185,129,0.12);color:var(--green)}
+.b-high{background:rgba(239,68,68,0.1);color:var(--red)}
+.b-normal{background:rgba(59,130,246,0.1);color:var(--blue)}
+
+/* ══ BUTTONS ══ */
+.btn{padding:9px 18px;border:none;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit;transition:all 0.15s}
+.btn-teal{background:linear-gradient(135deg,#0a3030,var(--teal));color:#fff;box-shadow:0 3px 12px rgba(13,148,136,0.25)}
+.btn-teal:hover{transform:translateY(-1px)}
+.btn-ghost{background:var(--bg4);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2)}
+.btn-green{background:rgba(16,185,129,0.12);color:var(--green);border:1px solid rgba(16,185,129,0.25)}
+.btn-red{background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+.btn-amber{background:rgba(245,158,11,0.12);color:var(--amber2);border:1px solid rgba(245,158,11,0.2)}
+.btn-blue{background:rgba(59,130,246,0.12);color:var(--blue);border:1px solid rgba(59,130,246,0.2)}
+.btn-sm{padding:5px 11px;font-size:11px;border-radius:7px}
+
+/* ══ MODAL ══ */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+.modal-ov.show{display:flex}
+.modal-box{background:var(--bg3);border:1px solid var(--border);border-radius:22px;width:100%;max-width:540px;max-height:92vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,0.6)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:22px 26px 0}
+.modal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#fff}
+.modal-x{border:none;background:var(--bg4);border-radius:9px;width:32px;height:32px;cursor:pointer;color:var(--text2);font-size:15px;display:flex;align-items:center;justify-content:center}
+.modal-x:hover{background:var(--border)}
+.modal-bd{padding:20px 26px 26px}
+.mf{margin-bottom:14px}
+.mf label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px}
+.mi{width:100%;padding:11px 13px;background:var(--bg4);border:1.5px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;outline:none;font-family:inherit;transition:border 0.2s;box-sizing:border-box}
+.mi:focus{border-color:var(--teal)}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.mfooter{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.malert{border-radius:9px;padding:9px 13px;font-size:13px;font-weight:600;margin-bottom:13px;display:none}
+.malert.error{background:rgba(239,68,68,0.1);color:var(--red)}
+.malert.success{background:rgba(16,185,129,0.1);color:var(--green)}
+
+/* ══ NOTICE CARD ══ */
+.notice-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:10px;display:flex;gap:14px;transition:all 0.2s}
+.notice-card:hover{border-color:var(--border2)}
+.notice-card.high{border-left:3px solid var(--red)}
+.notice-card.normal{border-left:3px solid var(--teal)}
+.notice-ico{font-size:22px;flex-shrink:0}
+.notice-title{font-size:14px;font-weight:800;color:#fff;margin-bottom:4px}
+.notice-content{font-size:13px;color:var(--text2);line-height:1.6}
+.notice-meta{font-size:11px;color:var(--text3);margin-top:6px;display:flex;gap:12px}
+
+/* ══ COMPLAINT CARD ══ */
+.complaint-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:10px}
+.cc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.cc-subject{font-size:15px;font-weight:700;color:#fff}
+.cc-meta{font-size:12px;color:var(--text3);margin-top:2px}
+.cc-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:10px}
+
+/* ══ MEAL CARD ══ */
+.meal-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:24px}
+.meal-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center}
+.meal-ico{font-size:36px;margin-bottom:10px}
+.meal-type{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#fff;margin-bottom:6px}
+.meal-menu{font-size:13px;color:var(--text2);line-height:1.7}
+.meal-time{font-size:11px;color:var(--teal3);font-weight:600;margin-top:8px}
+
+/* ══ LEAVE CARD ══ */
+.leave-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:10px}
+.lc-top{display:flex;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.lc-dates{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff}
+.lc-reason{font-size:13px;color:var(--text2);margin-top:4px}
+
+/* ══ VISITOR CARD ══ */
+.visitor-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vc-left{display:flex;align-items:center;gap:12px}
+.vc-ico{width:42px;height:42px;background:rgba(13,148,136,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.vc-name{font-weight:700;color:var(--text);font-size:14px}
+.vc-meta{font-size:12px;color:var(--text3);margin-top:2px}
+
+/* ══ DASH GRID ══ */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.dash-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+.dash-card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.dash-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(30,30,48,0.5)}
+.dash-row:last-child{border-bottom:none}
+
+/* ══ INVENTORY ══ */
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.inv-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:all 0.2s}
+.inv-card.low-stock{border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.03)}
+.inv-name{font-weight:700;color:var(--text);font-size:14px}
+.inv-cat{font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:0.5px}
+.inv-qty{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-top:8px}
+.inv-bar-wrap{background:var(--bg4);border-radius:5px;height:6px;margin-top:8px;overflow:hidden}
+.inv-bar{height:100%;border-radius:5px;transition:width 0.6s}
+
+/* ══ REPORT BARS ══ */
+.rpt-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.rpt-lbl{min-width:100px;font-size:12px;color:var(--text2);font-weight:600}
+.rpt-track{flex:1;background:var(--bg4);border-radius:5px;height:10px;overflow:hidden}
+.rpt-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#0a3030,var(--teal));transition:width 0.8s ease}
+.rpt-val{min-width:30px;font-size:12px;color:var(--text3);text-align:right;font-weight:600}
+
+/* ══ SEARCH ══ */
+.srch{background:var(--bg4);border:1.5px solid var(--border);border-radius:9px;padding:8px 13px;color:var(--text);font-size:13px;outline:none;font-family:inherit;width:200px;transition:all 0.2s}
+.srch:focus{border-color:var(--teal);width:240px}
+
+/* ══ TOAST ══ */
+#toastWrap{position:fixed;top:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{background:var(--bg3);border-left:4px solid var(--teal);border-radius:12px;padding:12px 16px;min-width:270px;box-shadow:0 8px 32px rgba(0,0,0,0.5);display:flex;align-items:center;gap:9px;color:var(--text);font-size:13px;font-weight:600;animation:tIn 0.3s ease}
+.toast.success{border-left-color:var(--green)}
+.toast.error{border-left-color:var(--red)}
+.toast.warn{border-left-color:var(--amber)}
+@keyframes tIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+</style>
+</head>
+<body>
+<div id="toastWrap"></div>
+
+<!-- ══ AUTH ══ -->
+<div class="auth-pg" id="authPage">
+  <div class="auth-glow"></div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-ico">🏠</div>
+      <div class="logo-name">HostelEase</div>
+      <div class="logo-sub">Hostel Management System</div>
+    </div>
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" onclick="switchTab('signup')">Register</button>
+      </div>
+      <div id="signupFields" style="display:none">
+        <label class="f-lbl">Full Name *</label>
+        <input class="f-inp" id="sName" placeholder="Your full name">
+        <label class="f-lbl">Phone *</label>
+        <input class="f-inp" id="sPhone" placeholder="10-digit number">
+      </div>
+      <label class="f-lbl">Email Address *</label>
+      <input class="f-inp" id="aEmail" placeholder="name@gmail.com" oninput="chkEmail()" onkeydown="if(event.key==='Enter')doAuth()">
+      <div class="hint" id="emailHint"></div>
+      <label class="f-lbl">Password *</label>
+      <div class="pass-wr">
+        <input class="f-inp" id="aPass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doAuth()">
+        <button class="eye" onclick="togglePass()">👁</button>
+      </div>
+      <button class="auth-btn" onclick="doAuth()" id="authBtn">Sign In →</button>
+      <div class="a-alert" id="authAlert"></div>
+      <div class="demo-creds" id="demoCreds">
+        <div class="demo-creds-title">Demo Accounts</div>
+        <p>🔑 <b>Admin/Warden:</b> admin@hostel.com / admin123</p>
+        <p>🎓 <b>Student:</b> arjun@email.com / stu123</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div class="app" id="appLayout">
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-ico">🏠</div>
+      <div><div class="sb-name">HostelEase</div><div class="sb-sub">Management</div></div>
+    </div>
+    <div class="sb-sec">Main</div>
+    <div class="sb-nav">
+      <button class="nav-item active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+      <button class="nav-item" onclick="showPage('notices',this)">📢 Notice Board</button>
+      <button class="nav-item" onclick="showPage('meals',this)">🍽️ Mess & Meals</button>
+    </div>
+    <div class="sb-sec">Hostel</div>
+    <div class="sb-nav">
+      <button class="nav-item" id="navRooms" onclick="showPage('rooms',this)">🛏️ Rooms</button>
+      <button class="nav-item" id="navStudents" style="display:none" onclick="showPage('students',this)">🎓 Students</button>
+    </div>
+    <div class="sb-sec">Services</div>
+    <div class="sb-nav">
+      <button class="nav-item" onclick="showPage('fees',this)">💰 Fee Management</button>
+      <button class="nav-item" onclick="showPage('complaints',this)">🔧 Complaints <span class="nb" id="complaintBadge" style="display:none">0</span></button>
+      <button class="nav-item" onclick="showPage('leaves',this)">📅 Leave Management <span class="nb amber" id="leaveBadge" style="display:none">0</span></button>
+      <button class="nav-item" onclick="showPage('visitors',this)">🚪 Visitors</button>
+    </div>
+    <div class="sb-sec" id="adminSec" style="display:none">Admin</div>
+    <div class="sb-nav" id="adminNav" style="display:none">
+      <button class="nav-item" onclick="showPage('inventory',this)">📦 Inventory</button>
+      <button class="nav-item" onclick="showPage('reports',this)">📈 Reports</button>
+    </div>
+    <div class="sb-bottom">
+      <div class="user-card">
+        <div class="user-row">
+          <div class="user-av" id="userAv">H</div>
+          <div>
+            <div class="user-nm" id="userName">User</div>
+            <span class="role-tag" id="roleTag">role</span>
+          </div>
+        </div>
+        <button class="signout" onclick="logout()">🚪 Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-title" id="topTitle">Dashboard</div>
+      <div class="tb-right">
+        <div class="tb-pill"><span class="dot-live"></span><span id="topPillText">HostelEase</span></div>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="page active" id="page-dashboard">
+        <div class="pg-hd">
+          <div><div class="pg-title" id="dashGreet">Dashboard</div><div class="pg-sub">Hostel overview at a glance</div></div>
+        </div>
+        <div class="stats-row" id="dashStats"></div>
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#fff;margin-bottom:12px">🍽️ Today's Meals</div>
+        <div class="meal-section" id="dashMeals"></div>
+        <div class="dash-grid" id="dashGrid"></div>
+      </div>
+
+      <!-- ══ ROOMS ══ -->
+      <div class="page" id="page-rooms">
+        <div class="pg-hd">
+          <div><div class="pg-title">🛏️ Room Management</div><div class="pg-sub">View and manage all hostel rooms</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select class="srch" id="roomFilter" style="width:auto" onchange="loadRooms()">
+              <option value="">All Rooms</option>
+              <option value="Available">Available</option>
+              <option value="Occupied">Occupied</option>
+              <option value="Partial">Partial</option>
+            </select>
+            <button class="btn btn-teal" id="addRoomBtn" style="display:none" onclick="openModal('room')">➕ Add Room</button>
+          </div>
+        </div>
+        <div class="room-grid" id="roomGrid"></div>
+      </div>
+
+      <!-- ══ STUDENTS ══ -->
+      <div class="page" id="page-students">
+        <div class="pg-hd">
+          <div><div class="pg-title">🎓 Students</div><div class="pg-sub">Registered hostel students</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input class="srch" placeholder="🔍 Search..." oninput="filterTbl('stuTbody',this.value)">
+            <button class="btn btn-teal" onclick="openModal('student')">➕ Add Student</button>
+          </div>
+        </div>
+        <div class="tbl-box">
+          <div class="tbl-scroll">
+            <table>
+              <thead><tr><th>Name</th><th>Room</th><th>Course</th><th>Phone</th><th>Parent</th><th>Blood</th><th>Joining</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="stuTbody"></tbody>
+            </table>
+            <div id="stuEmpty" class="no-data" style="display:none">No students found.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ FEES ══ -->
+      <div class="page" id="page-fees">
+        <div class="pg-hd">
+          <div><div class="pg-title">💰 Fee Management</div><div class="pg-sub">Track and manage hostel fees</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select class="srch" id="feeFilter" style="width:auto" onchange="loadFees()">
+              <option value="">All Fees</option>
+              <option value="Pending">Pending</option>
+              <option value="Paid">Paid</option>
+              <option value="Overdue">Overdue</option>
+            </select>
+            <button class="btn btn-teal" id="addFeeBtn" style="display:none" onclick="openModal('fee')">➕ Add Fee</button>
+          </div>
+        </div>
+        <div class="tbl-box">
+          <div class="tbl-scroll">
+            <table>
+              <thead><tr><th>Student</th><th>Room</th><th>Fee Type</th><th>Month</th><th>Amount</th><th>Due Date</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="feeTbody"></tbody>
+            </table>
+            <div id="feeEmpty" class="no-data" style="display:none">No fee records found.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ MEALS ══ -->
+      <div class="page" id="page-meals">
+        <div class="pg-hd">
+          <div><div class="pg-title">🍽️ Mess & Meals</div><div class="pg-sub">Daily meal menu management</div></div>
+          <button class="btn btn-teal" id="addMealBtn" style="display:none" onclick="openModal('meal')">➕ Add Meal</button>
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#fff;margin-bottom:12px">Today's Menu</div>
+        <div class="meal-section" id="todayMeals"></div>
+        <div class="tbl-box" style="margin-top:20px">
+          <div class="tbl-hd"><div class="tbl-hd-title">📋 Recent Meal Records</div></div>
+          <div class="tbl-scroll">
+            <table>
+              <thead><tr><th>Meal Type</th><th>Date</th><th>Menu</th><th>Actions</th></tr></thead>
+              <tbody id="mealTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ COMPLAINTS ══ -->
+      <div class="page" id="page-complaints">
+        <div class="pg-hd">
+          <div><div class="pg-title">🔧 Complaints</div><div class="pg-sub">Maintenance & service complaints</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select class="srch" id="complaintFilter" style="width:auto" onchange="loadComplaints()">
+              <option value="">All</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <button class="btn btn-teal" onclick="openModal('complaint')">➕ New Complaint</button>
+          </div>
+        </div>
+        <div id="complaintsContainer"></div>
+        <div id="complaintsEmpty" class="no-data" style="display:none;background:var(--card);border-radius:16px">No complaints found.</div>
+      </div>
+
+      <!-- ══ NOTICES ══ -->
+      <div class="page" id="page-notices">
+        <div class="pg-hd">
+          <div><div class="pg-title">📢 Notice Board</div><div class="pg-sub">Hostel announcements & updates</div></div>
+          <button class="btn btn-teal" id="addNoticeBtn" style="display:none" onclick="openModal('notice')">📢 Post Notice</button>
+        </div>
+        <div id="noticesContainer"></div>
+        <div id="noticesEmpty" class="no-data" style="display:none;background:var(--card);border-radius:16px">No notices yet.</div>
+      </div>
+
+      <!-- ══ VISITORS ══ -->
+      <div class="page" id="page-visitors">
+        <div class="pg-hd">
+          <div><div class="pg-title">🚪 Visitor Management</div><div class="pg-sub">Track hostel visitors</div></div>
+          <button class="btn btn-teal" onclick="openModal('visitor')">➕ Register Visitor</button>
+        </div>
+        <div id="visitorsContainer"></div>
+        <div id="visitorsEmpty" class="no-data" style="display:none;background:var(--card);border-radius:16px">No visitors recorded.</div>
+      </div>
+
+      <!-- ══ LEAVES ══ -->
+      <div class="page" id="page-leaves">
+        <div class="pg-hd">
+          <div><div class="pg-title">📅 Leave Management</div><div class="pg-sub">Apply and manage leave requests</div></div>
+          <button class="btn btn-teal" id="applyLeaveBtn" onclick="openModal('leave')">➕ Apply Leave</button>
+        </div>
+        <div id="leavesContainer"></div>
+        <div id="leavesEmpty" class="no-data" style="display:none;background:var(--card);border-radius:16px">No leave records.</div>
+      </div>
+
+      <!-- ══ INVENTORY ══ -->
+      <div class="page" id="page-inventory">
+        <div class="pg-hd">
+          <div><div class="pg-title">📦 Inventory</div><div class="pg-sub">Hostel stock and supplies</div></div>
+          <button class="btn btn-teal" onclick="openModal('inventory')">➕ Add Item</button>
+        </div>
+        <div class="inv-grid" id="invGrid"></div>
+      </div>
+
+      <!-- ══ REPORTS ══ -->
+      <div class="page" id="page-reports">
+        <div class="pg-hd">
+          <div><div class="pg-title">📈 Reports & Analytics</div><div class="pg-sub">Hostel performance overview</div></div>
+        </div>
+        <div class="stats-row" id="reportStats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:4px">
+          <div class="dash-card"><div class="dash-card-title">🛏️ Room Type Stats</div><div id="roomTypeChart"></div></div>
+          <div class="dash-card"><div class="dash-card-title">🔧 Complaint Status</div><div id="complaintChart"></div></div>
+          <div class="dash-card"><div class="dash-card-title">💰 Fee Collection</div><div id="feeChart"></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- ADD ROOM -->
+<div class="modal-ov" id="modal-room">
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-hd"><div class="modal-title">🛏️ Add Room</div><button class="modal-x" onclick="closeModal('room')">✕</button></div>
+    <div class="modal-bd">
+      <div class="malert" id="roomAlert"></div>
+      <input type="hidden" id="editRoomId">
+      <div class="m2">
+        <div class="mf"><label>Room Number *</label><input class="mi" id="rNum" placeholder="e.g. 101"></div>
+        <div class="mf"><label>Floor *</label>
+          <select class="mi" id="rFloor">
+            <option>Ground Floor</option><option>1st Floor</option><option>2nd Floor</option><option>3rd Floor</option>
+          </select>
+        </div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Room Type *</label>
+          <select class="mi" id="rType" onchange="updateRent()">
+            <option>Single</option><option>Double</option><option>Triple</option><option>Dormitory</option>
+          </select>
+        </div>
+        <div class="mf"><label>Capacity *</label><input class="mi" id="rCap" type="number" value="1" min="1"></div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Monthly Rent (₹) *</label><input class="mi" id="rRent" type="number" value="8000"></div>
+        <div class="mf"><label>Status</label>
+          <select class="mi" id="rStatus"><option>Available</option><option>Occupied</option><option>Maintenance</option></select>
+        </div>
+      </div>
+      <div class="mf"><label>Amenities</label><input class="mi" id="rAmenities" placeholder="AC, WiFi, Attached Bath..."></div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('room')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveRoom()" id="saveRoomBtn">Add Room</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD STUDENT -->
+<div class="modal-ov" id="modal-student">
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-hd"><div class="modal-title">🎓 Add Student</div><button class="modal-x" onclick="closeModal('student')">✕</button></div>
+    <div class="modal-bd">
+      <div class="malert" id="stuAlert"></div>
+      <div class="m2">
+        <div class="mf"><label>Full Name *</label><input class="mi" id="stName" placeholder="Student name"></div>
+        <div class="mf"><label>Email *</label><input class="mi" id="stEmail" placeholder="student@email.com"></div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Phone *</label><input class="mi" id="stPhone" placeholder="10-digit number"></div>
+        <div class="mf"><label>Blood Group</label>
+          <select class="mi" id="stBlood">
+            <option value="">Select</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Course</label><input class="mi" id="stCourse" placeholder="e.g. B.Tech CSE"></div>
+        <div class="mf"><label>College</label><input class="mi" id="stCollege" placeholder="College name"></div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Parent Name</label><input class="mi" id="stParent" placeholder="Parent/Guardian name"></div>
+        <div class="mf"><label>Parent Phone</label><input class="mi" id="stParentPh" placeholder="Parent contact"></div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Assign Room *</label>
+          <select class="mi" id="stRoom"><option value="">-- Select Room --</option></select>
+        </div>
+        <div class="mf"><label>Joining Date</label><input class="mi" id="stJoining" type="date"></div>
+      </div>
+      <div class="mf"><label>Address</label><input class="mi" id="stAddr" placeholder="Full address"></div>
+      <div class="mf"><label>ID Proof</label>
+        <select class="mi" id="stIdProof"><option>Aadhaar</option><option>Voter ID</option><option>Passport</option><option>Driving License</option></select>
+      </div>
+      <div style="background:rgba(13,148,136,0.06);border:1px solid rgba(13,148,136,0.15);border-radius:10px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--text2)">
+        🔑 Default login password: <b style="color:var(--teal3)">hostel123</b> — student can change after login
+      </div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('student')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveStudent()">🎓 Register Student</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD FEE -->
+<div class="modal-ov" id="modal-fee">
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-hd"><div class="modal-title">💰 Add Fee Record</div><button class="modal-x" onclick="closeModal('fee')">✕</button></div>
+    <div class="modal-bd">
+      <div class="malert" id="feeAlert"></div>
+      <div class="mf"><label>Select Student *</label>
+        <select class="mi" id="feeStudent" onchange="autoFillFee()"><option value="">-- Select Student --</option></select>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Fee Type *</label>
+          <select class="mi" id="feeType">
+            <option>Monthly Rent</option><option>Mess Charges</option>
+            <option>Security Deposit</option><option>Maintenance</option><option>Other</option>
+          </select>
+        </div>
+        <div class="mf"><label>Amount (₹) *</label><input class="mi" id="feeAmount" type="number" placeholder="0"></div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Month/Year</label><input class="mi" id="feeMonth" placeholder="e.g. July 2025"></div>
+        <div class="mf"><label>Due Date</label><input class="mi" id="feeDue" type="date"></div>
+      </div>
+      <div class="mf"><label>Notes</label><input class="mi" id="feeNotes" placeholder="Any additional notes..."></div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('fee')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveFee()">💰 Add Fee</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAY FEE -->
+<div class="modal-ov" id="modal-payfee">
+  <div class="modal-box" style="max-width:400px">
+    <div class="modal-hd"><div class="modal-title">💳 Pay Fee</div><button class="modal-x" onclick="closeModal('payfee')">✕</button></div>
+    <div class="modal-bd">
+      <input type="hidden" id="payFeeId">
+      <div id="payFeeInfo" style="background:var(--bg4);border-radius:12px;padding:16px;margin-bottom:16px"></div>
+      <div class="mf"><label>Payment Method *</label>
+        <select class="mi" id="payMethod">
+          <option value="Cash">💵 Cash</option>
+          <option value="UPI">📱 UPI</option>
+          <option value="Card">💳 Card</option>
+          <option value="Bank Transfer">🏦 Bank Transfer</option>
+          <option value="Cheque">📝 Cheque</option>
+        </select>
+      </div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('payfee')">Cancel</button>
+        <button class="btn btn-green" onclick="confirmPayFee()">✅ Confirm Payment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MEAL -->
+<div class="modal-ov" id="modal-meal">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-hd"><div class="modal-title" id="mealModalTitle">🍽️ Add Meal</div><button class="modal-x" onclick="closeModal('meal')">✕</button></div>
+    <div class="modal-bd">
+      <div class="malert" id="mealAlert"></div>
+      <input type="hidden" id="editMealId">
+      <div class="m2">
+        <div class="mf"><label>Meal Type *</label>
+          <select class="mi" id="mealType">
+            <option>Breakfast</option><option>Lunch</option><option>Dinner</option>
+          </select>
+        </div>
+        <div class="mf"><label>Date *</label><input class="mi" id="mealDate" type="date"></div>
+      </div>
+      <div class="mf"><label>Menu / Items *</label>
+        <textarea class="mi" id="mealMenu" rows="3" placeholder="e.g. Idli Sambar, Tea, Banana, Bread..."></textarea>
+      </div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('meal')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveMeal()" id="saveMealBtn">Add Meal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD COMPLAINT -->
+<div class="modal-ov" id="modal-complaint">
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-hd"><div class="modal-title">🔧 New Complaint</div><button class="modal-x" onclick="closeModal('complaint')">✕</button></div>
+    <div class="modal-bd">
+      <div class="malert" id="complaintAlert"></div>
+      <div class="m2">
+        <div class="mf"><label>Category *</label>
+          <select class="mi" id="cCategory">
+            <option>Plumbing</option><option>Electrical</option><option>Housekeeping</option>
+            <option>Furniture</option><option>Internet/WiFi</option><option>AC/Fan</option>
+            <option>Security</option><option>Food/Mess</option><option>Other</option>
+          </select>
+        </div>
+        <div class="mf"><label>Priority</label>
+          <select class="mi" id="cPriority">
+            <option value="Normal">Normal</option>
+            <option value="High">🔴 High</option>
+            <option value="Urgent">🚨 Urgent</option>
+          </select>
+        </div>
+      </div>
+      <div class="mf"><label>Subject *</label><input class="mi" id="cSubject" placeholder="Brief subject of issue"></div>
+      <div class="mf"><label>Description *</label>
+        <textarea class="mi" id="cDesc" rows="3" placeholder="Describe the issue in detail..."></textarea>
+      </div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('complaint')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveComplaint()">🔧 Submit Complaint</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPDATE COMPLAINT (Admin) -->
+<div class="modal-ov" id="modal-updateComplaint">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-hd"><div class="modal-title">🔧 Update Complaint</div><button class="modal-x" onclick="closeModal('updateComplaint')">✕</button></div>
+    <div class="modal-bd">
+      <input type="hidden" id="updateCId">
+      <div class="mf"><label>Status *</label>
+        <select class="mi" id="updateCStatus">
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+      </div>
+      <div class="mf"><label>Assigned To</label><input class="mi" id="updateCAssigned" placeholder="Staff name"></div>
+      <div class="mf"><label>Resolution Notes</label>
+        <textarea class="mi" id="updateCResolution" rows="2" placeholder="What was done to resolve..."></textarea>
+      </div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('updateComplaint')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveUpdateComplaint()">✅ Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POST NOTICE -->
+<div class="modal-ov" id="modal-notice">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-hd"><div class="modal-title">📢 Post Notice</div><button class="modal-x" onclick="closeModal('notice')">✕</button></div>
+    <div class="modal-bd">
+      <div class="malert" id="noticeAlert"></div>
+      <div class="mf"><label>Title *</label><input class="mi" id="noticeTitle" placeholder="Notice title"></div>
+      <div class="m2">
+        <div class="mf"><label>Category</label>
+          <select class="mi" id="noticeCategory">
+            <option>General</option><option>Fee</option><option>Maintenance</option><option>Rules</option><option>Event</option>
+          </select>
+        </div>
+        <div class="mf"><label>Priority</label>
+          <select class="mi" id="noticePriority"><option value="Normal">Normal</option><option value="High">🔴 High</option></select>
+        </div>
+      </div>
+      <div class="mf"><label>Content *</label>
+        <textarea class="mi" id="noticeContent" rows="4" placeholder="Notice details..."></textarea>
+      </div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('notice')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveNotice()">📢 Post Notice</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER VISITOR -->
+<div class="modal-ov" id="modal-visitor">
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-hd"><div class="modal-title">🚪 Register Visitor</div><button class="modal-x" onclick="closeModal('visitor')">✕</button></div>
+    <div class="modal-bd">
+      <div class="malert" id="visitorAlert"></div>
+      <div class="mf" id="visitorStudentField">
+        <label>For Student *</label>
+        <select class="mi" id="visitorStudent"><option value="">-- Select Student --</option></select>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Visitor Name *</label><input class="mi" id="vName" placeholder="Visitor full name"></div>
+        <div class="mf"><label>Relation *</label>
+          <select class="mi" id="vRelation">
+            <option>Father</option><option>Mother</option><option>Brother</option><option>Sister</option>
+            <option>Friend</option><option>Guardian</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Phone *</label><input class="mi" id="vPhone" placeholder="Visitor phone"></div>
+        <div class="mf"><label>ID Proof</label>
+          <select class="mi" id="vIdProof"><option>Aadhaar</option><option>Voter ID</option><option>Passport</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="mf"><label>Purpose *</label><input class="mi" id="vPurpose" placeholder="Reason for visit"></div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('visitor')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveVisitor()">🚪 Check In</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APPLY LEAVE -->
+<div class="modal-ov" id="modal-leave">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-hd"><div class="modal-title">📅 Apply for Leave</div><button class="modal-x" onclick="closeModal('leave')">✕</button></div>
+    <div class="modal-bd">
+      <div class="malert" id="leaveAlert"></div>
+      <div class="m2">
+        <div class="mf"><label>Leave From *</label><input class="mi" id="leaveFrom" type="date"></div>
+        <div class="mf"><label>Leave Till *</label><input class="mi" id="leaveTo" type="date"></div>
+      </div>
+      <div class="mf"><label>Destination *</label><input class="mi" id="leaveDest" placeholder="Where are you going?"></div>
+      <div class="mf"><label>Reason *</label>
+        <textarea class="mi" id="leaveReason" rows="3" placeholder="Reason for leave..."></textarea>
+      </div>
+      <div class="mf"><label>Contact During Leave *</label><input class="mi" id="leaveContact" placeholder="Phone number during leave"></div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('leave')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveLeave()">📅 Apply Leave</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPDATE LEAVE (Admin) -->
+<div class="modal-ov" id="modal-updateLeave">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-hd"><div class="modal-title">📅 Update Leave</div><button class="modal-x" onclick="closeModal('updateLeave')">✕</button></div>
+    <div class="modal-bd">
+      <input type="hidden" id="updateLId">
+      <div id="updateLeaveInfo" style="background:var(--bg4);border-radius:12px;padding:14px;margin-bottom:14px;font-size:13px;color:var(--text2)"></div>
+      <div class="mf"><label>Decision *</label>
+        <select class="mi" id="updateLStatus">
+          <option value="Approved">✅ Approve</option>
+          <option value="Rejected">❌ Reject</option>
+        </select>
+      </div>
+      <div class="mf"><label>Remarks</label><input class="mi" id="updateLRemarks" placeholder="Add remarks..."></div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('updateLeave')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveUpdateLeave()">✅ Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD INVENTORY -->
+<div class="modal-ov" id="modal-inventory">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-hd"><div class="modal-title" id="invModalTitle">📦 Add Inventory Item</div><button class="modal-x" onclick="closeModal('inventory')">✕</button></div>
+    <div class="modal-bd">
+      <div class="malert" id="invAlert"></div>
+      <input type="hidden" id="editInvId">
+      <div class="m2">
+        <div class="mf"><label>Item Name *</label><input class="mi" id="invName" placeholder="Item name"></div>
+        <div class="mf"><label>Category *</label>
+          <select class="mi" id="invCat">
+            <option>Kitchen</option><option>Linen</option><option>Housekeeping</option>
+            <option>Furniture</option><option>Electronics</option><option>General</option>
+          </select>
+        </div>
+      </div>
+      <div class="m3">
+        <div class="mf"><label>Quantity *</label><input class="mi" id="invQty" type="number" placeholder="0" min="0"></div>
+        <div class="mf"><label>Unit</label>
+          <select class="mi" id="invUnit"><option>pcs</option><option>kg</option><option>L</option><option>bottles</option><option>rolls</option><option>boxes</option></select>
+        </div>
+        <div class="mf"><label>Min. Quantity</label><input class="mi" id="invMin" type="number" value="5" min="0"></div>
+      </div>
+      <div class="mf"><label>Notes</label><input class="mi" id="invNotes" placeholder="Additional notes..."></div>
+      <div class="mfooter">
+        <button class="btn btn-ghost" onclick="closeModal('inventory')">Cancel</button>
+        <button class="btn btn-teal" onclick="saveInventory()" id="saveInvBtn">Add Item</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let CU = null;
+let allStudents = [];
+let allRooms = [];
+
+const MEAL_ICONS = {"Breakfast":"🍳","Lunch":"🍱","Dinner":"🍽️"};
+const MEAL_TIMES = {"Breakfast":"7:00 AM – 9:00 AM","Lunch":"12:00 PM – 2:00 PM","Dinner":"7:00 PM – 9:00 PM"};
+const ROOM_RATES = {"Single":8000,"Double":6000,"Triple":5000,"Dormitory":3500};
+
+function isValidEmail(e){return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(e.trim())}
+function chkEmail(){
+  const v=document.getElementById("aEmail").value.trim();
+  const h=document.getElementById("emailHint"),i=document.getElementById("aEmail");
+  if(!v){h.className="hint";i.classList.remove("invalid");return;}
+  if(isValidEmail(v)){h.textContent="✅ Valid";h.className="hint show ok";i.classList.remove("invalid");}
+  else{h.textContent="❌ Invalid email";h.className="hint show err";i.classList.add("invalid");}
+}
+
+function toast(msg,type="success"){
+  const t=document.createElement("div");
+  t.className="toast "+type;
+  const icons={success:"✅",error:"❌",warn:"⚠️"};
+t.innerHTML=`<span>${icons[type]||"ℹ️"}</span> ${msg}`;
+  document.getElementById("toastWrap").appendChild(t);
+  setTimeout(()=>t.remove(),3800);
+}
+function showMA(id,msg){const el=document.getElementById(id);el.textContent="⚠️ "+msg;el.className="malert error";el.style.display="block";}
+
+let isLogin=true;
+function switchTab(tab){
+  isLogin=tab==="login";
+  document.querySelectorAll(".auth-tab").forEach((t,i)=>t.classList.toggle("active",(isLogin&&i===0)||(!isLogin&&i===1)));
+  document.getElementById("signupFields").style.display=isLogin?"none":"block";
+  document.getElementById("demoCreds").style.display=isLogin?"block":"none";
+  document.getElementById("authBtn").textContent=isLogin?"Sign In →":"Register →";
+  document.getElementById("authAlert").style.display="none";
+}
+function togglePass(){const i=document.getElementById("aPass");i.type=i.type==="password"?"text":"password";}
+
+async function doAuth(){
+  const email=document.getElementById("aEmail").value.trim();
+  const pass=document.getElementById("aPass").value;
+  const al=document.getElementById("authAlert");
+  if(!isValidEmail(email)){al.textContent="⚠️ Please enter a valid email!";al.className="a-alert error";al.style.display="block";return;}
+  if(isLogin){
+    const r=await fetch("/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password:pass})}).then(r=>r.json());
+    if(r.ok) initApp();
+    else{al.textContent="⚠️ "+r.msg;al.className="a-alert error";al.style.display="block";}
+  } else {
+    const name=document.getElementById("sName").value.trim();
+    const phone=document.getElementById("sPhone").value.trim();
+    if(!name||!phone){al.textContent="⚠️ Fill all fields!";al.className="a-alert error";al.style.display="block";return;}
+    al.textContent="ℹ️ Please ask the warden to register you as a student with your room assignment.";
+    al.className="a-alert error";al.style.display="block";
+  }
+}
+async function logout(){await fetch("/logout");location.reload();}
+
+async function initApp(){
+  const s=await fetch("/api/session").then(r=>r.json());
+  if(!s.logged_in) return;
+  CU=s;
+  document.getElementById("authPage").style.display="none";
+  document.getElementById("appLayout").style.display="flex";
+  document.getElementById("userName").textContent=s.name;
+  document.getElementById("userAv").textContent=s.name[0];
+  document.getElementById("roleTag").textContent=s.role;
+  document.getElementById("roleTag").className="role-tag rt-"+s.role;
+  document.getElementById("dashGreet").textContent=`Welcome, ${s.name.split(" ")[0]}! 🏠`;
+  document.getElementById("topPillText").textContent=s.role==="admin"?"Warden Panel":"Student Portal";
+  if(s.role==="admin"){
+    document.getElementById("adminSec").style.display="block";
+    document.getElementById("adminNav").style.display="block";
+    document.getElementById("navStudents").style.display="flex";
+    document.getElementById("addRoomBtn").style.display="flex";
+    document.getElementById("addFeeBtn").style.display="flex";
+    document.getElementById("addNoticeBtn").style.display="flex";
+    document.getElementById("addMealBtn").style.display="flex";
+    document.getElementById("applyLeaveBtn").style.display="none";
+    document.getElementById("visitorStudentField").style.display="block";
+  } else {
+    document.getElementById("visitorStudentField").style.display="none";
+  }
+  loadDashboard();
+  checkBadges();
+}
+
+function showPage(name,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  if(btn) btn.classList.add("active");
+  const titles={dashboard:"Dashboard",rooms:"Room Management",students:"Students",fees:"Fee Management",meals:"Mess & Meals",complaints:"Complaints",notices:"Notice Board",visitors:"Visitor Management",leaves:"Leave Management",inventory:"Inventory",reports:"Reports"};
+  document.getElementById("topTitle").textContent=titles[name]||name;
+  const loaders={dashboard:loadDashboard,rooms:loadRooms,students:loadStudents,fees:loadFees,meals:loadMeals,complaints:loadComplaints,notices:loadNotices,visitors:loadVisitors,leaves:loadLeaves,inventory:loadInventory,reports:loadReports};
+  if(loaders[name]) loaders[name]();
+}
+
+// ── DASHBOARD ──
+async function loadDashboard(){
+  const d=await fetch("/api/dashboard").then(r=>r.json());
+  const isAdmin=CU.role==="admin";
+  document.getElementById("dashStats").innerHTML=`
+    ${sc("rgba(13,148,136,0.12)","🛏️",d.total_rooms,"Total Rooms","hostel","var(--teal3)")}
+    ${sc("rgba(239,68,68,0.1)","🔴",d.occupied_rooms,"Occupied","rooms","var(--red)")}
+    ${sc("rgba(16,185,129,0.1)","✅",d.available_rooms,"Available","rooms","var(--green)")}
+    ${sc("rgba(59,130,246,0.1)","🎓",d.total_students,"Students","residing","var(--blue)")}
+    ${sc("rgba(239,68,68,0.1)","💰","₹"+Math.round(d.pending_fees),"Pending Fees","dues","var(--red)")}
+    ${sc("rgba(245,158,11,0.1)","🔧",d.open_complaints,"Open Complaints","pending","var(--amber2)")}
+    ${sc("rgba(139,92,246,0.1)","📅",d.pending_leaves,"Leave Requests","pending","#a78bfa")}
+    ${sc("rgba(13,148,136,0.1)","🚪",d.visitors_in,"Visitors In","currently","var(--teal3)")}`;
+  // Today meals
+  const mealIcons={"Breakfast":"🍳","Lunch":"🍱","Dinner":"🍽️"};
+  const mealTimes={"Breakfast":"7:00 AM – 9:00 AM","Lunch":"12:00 PM – 2:00 PM","Dinner":"7:00 PM – 9:00 PM"};
+  document.getElementById("dashMeals").innerHTML=d.today_meals.length?
+    d.today_meals.map(m=>`<div class="meal-card">
+      <div class="meal-ico">${mealIcons[m.meal_type]||"🍽️"}</div>
+      <div class="meal-type">${m.meal_type}</div>
+      <div class="meal-menu">${m.menu}</div>
+      <div class="meal-time">⏰ ${mealTimes[m.meal_type]||""}</div>
+    </div>`).join(""):
+    `<div class="meal-card" style="grid-column:1/-1;color:var(--text3)">No meal menu for today yet.</div>`;
+  // Grid
+  if(isAdmin){
+    document.getElementById("dashGrid").innerHTML=`
+      <div class="dash-card">
+        <div class="dash-card-title">🔧 Recent Complaints</div>
+        ${d.recent_complaints.length?d.recent_complaints.map(c=>`
+          <div class="dash-row">
+            <div><div style="font-weight:700;font-size:13px;color:var(--text)">${c.subject}</div>
+            <div style="font-size:11px;color:var(--text3)">${c.student_name} · Room ${c.room_number}</div></div>
+            <span class="badge b-${c.status.toLowerCase().replace(' ','')} ">${c.status}</span>
+          </div>`).join(""):"<div class='no-data' style='padding:14px 0;font-size:13px'>No complaints.</div>"}
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">💰 Recent Fee Activity</div>
+        ${d.recent_fees.length?d.recent_fees.map(f=>`
+          <div class="dash-row">
+            <div><div style="font-weight:700;font-size:13px;color:var(--text)">${f.student_name}</div>
+            <div style="font-size:11px;color:var(--text3)">${f.fee_type} · ${f.month_year}</div></div>
+            <div style="text-align:right">
+              <div style="font-weight:700;color:var(--teal3)">₹${f.amount}</div>
+              <span class="badge b-${f.status.toLowerCase()}">${f.status}</span>
+            </div>
+          </div>`).join(""):"<div class='no-data' style='padding:14px 0;font-size:13px'>No fee records.</div>"}
+      </div>`;
+  } else {
+    document.getElementById("dashGrid").innerHTML=`
+      <div class="dash-card">
+        <div class="dash-card-title">💰 My Fees</div>
+        ${d.my_fees.length?d.my_fees.map(f=>`
+          <div class="dash-row">
+            <div><div style="font-weight:700;font-size:13px;color:var(--text)">${f.fee_type}</div>
+            <div style="font-size:11px;color:var(--text3)">${f.month_year}</div></div>
+            <div style="text-align:right">
+              <div style="font-weight:700;color:var(--teal3)">₹${f.amount}</div>
+              <span class="badge b-${f.status.toLowerCase()}">${f.status}</span>
+            </div>
+          </div>`).join(""):"<div class='no-data' style='padding:14px 0;font-size:13px'>No fee records.</div>"}
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">📢 Latest Notices</div>
+        ${d.notices.length?d.notices.map(n=>`
+          <div class="dash-row">
+            <div><div style="font-weight:700;font-size:13px;color:var(--text)">${n.title}</div>
+            <div style="font-size:11px;color:var(--text3)">${n.category} · ${n.created_on.split(" ")[0]}</div></div>
+            ${n.priority==="High"?`<span class="badge b-high">High</span>`:""}
+          </div>`).join(""):"<div class='no-data' style='padding:14px 0;font-size:13px'>No notices.</div>"}
+      </div>`;
+  }
+}
+function sc(bg,icon,val,lbl,sub,color){
+  return `<div class="stat-card"><div class="stat-ico" style="background:${bg}">${icon}</div><div><div class="stat-val">${val}</div><div class="stat-lbl">${lbl}</div><div class="stat-sub" style="color:${color}">${sub}</div></div></div>`;
+}
+
+// ── ROOMS ──
+async function loadRooms(){
+  const filter=document.getElementById("roomFilter")?.value||"";
+  const rooms=await fetch("/api/rooms").then(r=>r.json());
+  allRooms=rooms;
+  const filtered=filter?rooms.filter(r=>r.status===filter):rooms;
+  const pct=r=>r.capacity>0?Math.round((r.occupied/r.capacity)*100):0;
+  document.getElementById("roomGrid").innerHTML=filtered.map(r=>{
+    const p=pct(r);
+    const fc=p>=100?"fill-red":p>=50?"fill-amber":"fill-green";
+    const sc2=r.status.toLowerCase();
+    return `<div class="room-card ${sc2}" onclick="${CU.role==="admin"?`editRoom('${r.id}')`:''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="room-num">Room ${r.room_number}</div>
+        <span class="badge b-${sc2}">${r.status}</span>
+      </div>
+      <div class="room-type">${r.room_type} · ${r.floor}</div>
+      <div class="room-occ" style="color:${p>=100?"var(--red)":p>=50?"var(--amber2)":"var(--green)"}">${r.occupied}/${r.capacity} occupied</div>
+      <div class="room-rent">₹${r.rent}/month</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">${r.amenities||"—"}</div>
+      <div class="occ-bar"><div class="occ-fill ${fc}" style="width:${p}%"></div></div>
+      ${CU.role==="admin"?`<div style="display:flex;gap:6px;margin-top:10px">
+        <button class="btn btn-amber btn-sm" onclick="event.stopPropagation();editRoom('${r.id}')">✏️ Edit</button>
+        <button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteRoom('${r.id}')">🗑️</button>
+      </div>`:""}
+    </div>`;}).join("");
+}
+function updateRent(){
+  const rt=document.getElementById("rType").value;
+  const cap={"Single":1,"Double":2,"Triple":3,"Dormitory":6};
+  document.getElementById("rRent").value=ROOM_RATES[rt]||5000;
+  document.getElementById("rCap").value=cap[rt]||1;
+}
+async function saveRoom(){
+  const eid=document.getElementById("editRoomId").value;
+  const data={room_number:document.getElementById("rNum").value.trim(),floor:document.getElementById("rFloor").value,room_type:document.getElementById("rType").value,capacity:document.getElementById("rCap").value,rent:document.getElementById("rRent").value,amenities:document.getElementById("rAmenities").value.trim(),status:document.getElementById("rStatus").value};
+  if(!data.room_number){showMA("roomAlert","Room number required!");return;}
+  if(eid) await fetch(`/api/rooms/${eid}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  else await fetch("/api/rooms",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  closeModal("room");toast("Room saved!","success");loadRooms();
+}
+function editRoom(id){
+  const r=allRooms.find(x=>x.id===id);if(!r)return;
+  document.getElementById("editRoomId").value=id;
+  document.getElementById("saveRoomBtn").textContent="Save Changes";
+  document.getElementById("rNum").value=r.room_number;
+  document.getElementById("rFloor").value=r.floor;
+  document.getElementById("rType").value=r.room_type;
+  document.getElementById("rCap").value=r.capacity;
+  document.getElementById("rRent").value=r.rent;
+  document.getElementById("rAmenities").value=r.amenities||"";
+  document.getElementById("rStatus").value=r.status;
+  document.getElementById("roomAlert").style.display="none";
+  document.getElementById("modal-room").classList.add("show");
+}
+async function deleteRoom(id){if(!confirm("Delete this room?"))return;await fetch(`/api/rooms/${id}`,{method:"DELETE"});toast("Room deleted","warn");loadRooms();}
+
+// ── STUDENTS ──
+async function loadStudents(){
+  const stus=await fetch("/api/students").then(r=>r.json());
+  allStudents=stus;
+  const tbody=document.getElementById("stuTbody");
+  const empty=document.getElementById("stuEmpty");
+  if(!stus.length){tbody.innerHTML="";empty.style.display="block";return;}
+  empty.style.display="none";
+  tbody.innerHTML=stus.map(s=>`
+    <tr>
+      <td><div class="td-row"><div class="td-av">${s.name[0]}</div><div>
+        <div class="td-main">${s.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${s.email}</div>
+      </div></div></td>
+      <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--teal3)">${s.room_number||"—"}</td>
+      <td>${s.course||"—"}</td>
+      <td>${s.phone}</td>
+      <td style="font-size:12px">${s.parent_name||"—"}<br><span style="color:var(--text3)">${s.parent_phone||""}</span></td>
+      <td><span class="badge" style="background:rgba(239,68,68,0.1);color:var(--red)">${s.blood_group||"—"}</span></td>
+      <td style="font-size:12px;color:var(--text3)">${s.joining_date}</td>
+      <td><span class="badge b-active">Active</span></td>
+      <td><div class="act-btns">
+        <button class="btn btn-red btn-sm" onclick="checkoutStudent('${s.id}','${s.name}')">🚪 Checkout</button>
+      </div></td>
+    </tr>`).join("");
+}
+function autoFillStudentRoom(){
+  const sel=document.getElementById("stRoom");
+  const available=allRooms.filter(r=>r.status!=="Occupied"&&r.status!=="Maintenance");
+  sel.innerHTML=`<option value="">-- Select Room --</option>`+available.map(r=>`<option value="${r.id}" data-num="${r.room_number}">Room ${r.room_number} (${r.room_type}) — ${r.occupied}/${r.capacity} | ₹${r.rent}</option>`).join("");
+}
+async function saveStudent(){
+  const name=document.getElementById("stName").value.trim();
+  const email=document.getElementById("stEmail").value.trim();
+  const phone=document.getElementById("stPhone").value.trim();
+  const roomSel=document.getElementById("stRoom");
+  const room_id=roomSel.value;
+  const room_number=roomSel.options[roomSel.selectedIndex]?.dataset.num||"";
+  const joining=document.getElementById("stJoining").value;
+  if(!name||!email||!phone||!room_id){showMA("stuAlert","Fill all required fields!");return;}
+  if(!isValidEmail(email)){showMA("stuAlert","Invalid email!");return;}
+  const data={name,email,phone,room_id,room_number,course:document.getElementById("stCourse").value,college:document.getElementById("stCollege").value,parent_name:document.getElementById("stParent").value,parent_phone:document.getElementById("stParentPh").value,address:document.getElementById("stAddr").value,blood_group:document.getElementById("stBlood").value,id_proof:document.getElementById("stIdProof").value,joining_date:joining?new Date(joining).toLocaleDateString("en-GB"):today(),emergency_contact:document.getElementById("stParentPh").value};
+  const r=await fetch("/api/students",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).then(r=>r.json());
+  if(r.ok){closeModal("student");toast(`Student registered! Default password: hostel123`,"success");loadStudents();loadRooms();}
+  else showMA("stuAlert",r.msg||"Error!");
+}
+async function checkoutStudent(id,name){
+  if(!confirm(`Checkout ${name}? This will free their room.`))return;
+  await fetch(`/api/students/${id}/checkout`,{method:"PUT"});
+  toast("Student checked out","warn");loadStudents();loadRooms();loadDashboard();
+}
+
+// ── FEES ──
+async function loadFees(){
+  const filter=document.getElementById("feeFilter")?.value||"";
+  const fees=await fetch("/api/fees").then(r=>r.json());
+  const filtered=filter?fees.filter(f=>f.status===filter):fees;
+  const tbody=document.getElementById("feeTbody");
+  const empty=document.getElementById("feeEmpty");
+  if(!filtered.length){tbody.innerHTML="";empty.style.display="block";return;}
+  empty.style.display="none";
+  tbody.innerHTML=filtered.map(f=>`
+    <tr>
+      <td class="td-main">${f.student_name}</td>
+      <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--teal3)">${f.room_number||"—"}</td>
+      <td>${f.fee_type}</td>
+      <td style="color:var(--text3)">${f.month_year||"—"}</td>
+      <td style="font-family:'Syne',sans-serif;font-weight:700;color:var(--teal3)">₹${f.amount}</td>
+      <td style="color:${f.status==="Overdue"?"var(--red)":"var(--text3)"}">${f.due_date||"—"}</td>
+      <td>${f.payment_method?`<span class="badge" style="background:rgba(13,148,136,0.1);color:var(--teal3)">${f.payment_method}</span>`:"—"}</td>
+      <td><span class="badge b-${f.status.toLowerCase()}">${f.status}</span></td>
+      <td><div class="act-btns">
+        ${f.status!=="Paid"?`<button class="btn btn-green btn-sm" onclick="openPayFee('${f.id}','${f.student_name}','${f.fee_type}','${f.amount}')">💳 Pay</button>`:""}
+        ${CU.role==="admin"?`<button class="btn btn-red btn-sm" onclick="deleteFee('${f.id}')">🗑️</button>`:""}
+      </div></td>
+    </tr>`).join("");
+}
+async function autoFillFee(){
+  const sid=document.getElementById("feeStudent").value;
+  const stu=allStudents.find(s=>s.id===sid);
+  if(stu){
+    const room=allRooms.find(r=>r.id===stu.room_id);
+    if(room) document.getElementById("feeAmount").value=room.rent;
+  }
+}
+async function saveFee(){
+  const sid=document.getElementById("feeStudent").value;
+  if(!sid){showMA("feeAlert","Select a student!");return;}
+  const stu=allStudents.find(s=>s.id===sid);
+  const data={student_id:sid,student_name:stu?.name||"",room_number:stu?.room_number||"",fee_type:document.getElementById("feeType").value,amount:document.getElementById("feeAmount").value,month_year:document.getElementById("feeMonth").value,due_date:document.getElementById("feeDue").value?new Date(document.getElementById("feeDue").value).toLocaleDateString("en-GB"):"",notes:document.getElementById("feeNotes").value};
+  if(!data.amount){showMA("feeAlert","Enter fee amount!");return;}
+  await fetch("/api/fees",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  closeModal("fee");toast("Fee record added!","success");loadFees();
+}
+function openPayFee(fid,name,type,amt){
+  document.getElementById("payFeeId").value=fid;
+  document.getElementById("payFeeInfo").innerHTML=`
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="color:var(--text3)">Student</span><span style="font-weight:700;color:var(--text)">${name}</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="color:var(--text3)">Fee Type</span><span style="font-weight:700;color:var(--text)">${type}</span></div>
+    <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Amount</span><span style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--teal3)">₹${amt}</span></div>`;
+  document.getElementById("modal-payfee").classList.add("show");
+}
+async function confirmPayFee(){
+  const fid=document.getElementById("payFeeId").value;
+  const pm=document.getElementById("payMethod").value;
+  await fetch(`/api/fees/${fid}/pay`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({payment_method:pm})});
+  closeModal("payfee");toast("Payment confirmed! ✅","success");loadFees();loadDashboard();
+}
+async function deleteFee(fid){if(!confirm("Delete fee record?"))return;await fetch(`/api/fees/${fid}`,{method:"DELETE"});toast("Deleted","warn");loadFees();}
+
+// ── MEALS ──
+async function loadMeals(){
+  const meals=await fetch("/api/meals").then(r=>r.json());
+  const todayMeals=meals.filter(m=>m.meal_date===today());
+  const mealIcons={"Breakfast":"🍳","Lunch":"🍱","Dinner":"🍽️"};
+  const mealTimes={"Breakfast":"7:00 AM – 9:00 AM","Lunch":"12:00 PM – 2:00 PM","Dinner":"7:00 PM – 9:00 PM"};
+  document.getElementById("todayMeals").innerHTML=todayMeals.length?
+    todayMeals.map(m=>`<div class="meal-card">
+      <div class="meal-ico">${mealIcons[m.meal_type]||"🍽️"}</div>
+      <div class="meal-type">${m.meal_type}</div>
+      <div class="meal-menu">${m.menu}</div>
+      <div class="meal-time">⏰ ${mealTimes[m.meal_type]||""}</div>
+      ${CU.role==="admin"?`<div style="margin-top:10px;display:flex;gap:6px;justify-content:center">
+        <button class="btn btn-amber btn-sm" onclick="editMeal('${m.id}','${m.meal_type}','${m.meal_date}','${m.menu.replace(/'/g,"\\'")}')">✏️ Edit</button>
+      </div>`:`<button class="btn btn-teal btn-sm" style="margin-top:10px;width:100%" onclick="markMeal('${m.id}','${m.meal_type}','${m.meal_date}')">✅ Mark Attendance</button>`}
+    </div>`).join(""):
+    `<div class="meal-card" style="grid-column:1/-1"><div style="color:var(--text3);font-size:14px;text-align:center">No meal menu added for today.</div></div>`;
+  document.getElementById("mealTbody").innerHTML=meals.map(m=>`
+    <tr>
+      <td><span class="badge" style="background:rgba(13,148,136,0.1);color:var(--teal3)">${mealIcons[m.meal_type]||"🍽️"} ${m.meal_type}</span></td>
+      <td>${m.meal_date}</td>
+      <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${m.menu}">${m.menu}</td>
+      <td>${CU.role==="admin"?`<button class="btn btn-amber btn-sm" onclick="editMeal('${m.id}','${m.meal_type}','${m.meal_date}','${m.menu.replace(/'/g,"\\'")}')">✏️ Edit</button>`:"—"}</td>
+    </tr>`).join("");
+}
+function editMeal(id,type,date,menu){
+  document.getElementById("editMealId").value=id;
+  document.getElementById("mealModalTitle").textContent="✏️ Edit Meal";
+  document.getElementById("saveMealBtn").textContent="Save Changes";
+  document.getElementById("mealType").value=type;
+  const dateISO=date.split("/").reverse().join("-");
+  document.getElementById("mealDate").value=dateISO;
+  document.getElementById("mealMenu").value=menu;
+  document.getElementById("modal-meal").classList.add("show");
+}
+async function saveMeal(){
+  const eid=document.getElementById("editMealId").value;
+  const data={meal_type:document.getElementById("mealType").value,meal_date:new Date(document.getElementById("mealDate").value).toLocaleDateString("en-GB"),menu:document.getElementById("mealMenu").value.trim()};
+  if(!data.menu){showMA("mealAlert","Enter menu!");return;}
+  if(eid) await fetch(`/api/meals/${eid}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  else await fetch("/api/meals",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  closeModal("meal");toast("Meal saved!","success");loadMeals();loadDashboard();
+}
+async function markMeal(mid,type,date){
+  const r=await fetch("/api/meals/attendance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({meal_id:mid,meal_type:type,meal_date:date})}).then(r=>r.json());
+  if(r.ok) toast(`${type} attendance marked! ✅`,"success");
+  else toast(r.msg,"warn");
+}
+
+// ── COMPLAINTS ──
+async function loadComplaints(){
+  const filter=document.getElementById("complaintFilter")?.value||"";
+  const list=await fetch("/api/complaints").then(r=>r.json());
+  const filtered=filter?list.filter(c=>c.status===filter):list;
+  const cont=document.getElementById("complaintsContainer");
+  const empty=document.getElementById("complaintsEmpty");
+  if(!filtered.length){cont.innerHTML="";empty.style.display="block";return;}
+  empty.style.display="none";
+  cont.innerHTML=filtered.map(c=>`
+    <div class="complaint-card">
+      <div class="cc-top">
+        <div>
+          <div class="cc-subject">${c.subject}</div>
+          <div class="cc-meta">${c.student_name} · Room ${c.room_number} · ${c.raised_on}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <span class="badge ${c.priority==="High"||c.priority==="Urgent"?"b-high":"b-normal"}">${c.priority}</span>
+          <span class="badge b-${c.status.toLowerCase().replace(' ','')}">${c.status}</span>
+        </div>
+      </div>
+      <div class="cc-desc">${c.description}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:12px;color:var(--text3)">📂 ${c.category}</span>
+        ${c.assigned_to?`<span style="font-size:12px;color:var(--teal3)">👤 ${c.assigned_to}</span>`:""}
+        ${c.resolution?`<span style="font-size:12px;color:var(--green)">✅ ${c.resolution}</span>`:""}
+        ${CU.role==="admin"&&c.status!=="Resolved"?`<button class="btn btn-amber btn-sm" onclick="openUpdateComplaint('${c.id}','${c.status}')">📋 Update</button>`:""}
+      </div>
+    </div>`).join("");
+}
+async function saveComplaint(){
+  const subj=document.getElementById("cSubject").value.trim();
+  const desc=document.getElementById("cDesc").value.trim();
+  if(!subj||!desc){showMA("complaintAlert","Fill all fields!");return;}
+  await fetch("/api/complaints",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:document.getElementById("cCategory").value,subject:subj,description:desc,priority:document.getElementById("cPriority").value})});
+  closeModal("complaint");toast("Complaint submitted!","success");loadComplaints();checkBadges();
+}
+function openUpdateComplaint(cid,status){
+  document.getElementById("updateCId").value=cid;
+  document.getElementById("updateCStatus").value=status;
+  document.getElementById("updateCAssigned").value="";
+  document.getElementById("updateCResolution").value="";
+  document.getElementById("modal-updateComplaint").classList.add("show");
+}
+async function saveUpdateComplaint(){
+  const cid=document.getElementById("updateCId").value;
+  await fetch(`/api/complaints/${cid}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:document.getElementById("updateCStatus").value,assigned_to:document.getElementById("updateCAssigned").value,resolution:document.getElementById("updateCResolution").value})});
+  closeModal("updateComplaint");toast("Complaint updated!","success");loadComplaints();checkBadges();
+}
+
+// ── NOTICES ──
+async function loadNotices(){
+  const list=await fetch("/api/notices").then(r=>r.json());
+  const cont=document.getElementById("noticesContainer");
+  const empty=document.getElementById("noticesEmpty");
+  if(!list.length){cont.innerHTML="";empty.style.display="block";return;}
+  empty.style.display="none";
+  cont.innerHTML=list.map(n=>`
+    <div class="notice-card ${n.priority==="High"?"high":"normal"}">
+      <div class="notice-ico">${n.priority==="High"?"🔴":"📢"}</div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div class="notice-title">${n.title}</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="badge ${n.priority==="High"?"b-high":"b-normal"}">${n.priority}</span>
+            ${CU.role==="admin"?`<button class="btn btn-red btn-sm" onclick="deleteNotice('${n.id}')">🗑️</button>`:""}
+          </div>
+        </div>
+        <div class="notice-content">${n.content}</div>
+        <div class="notice-meta">
+          <span>📂 ${n.category}</span>
+          <span>📅 ${n.created_on.split(" ")[0]}</span>
+          <span>👤 ${n.posted_by}</span>
+        </div>
+      </div>
+    </div>`).join("");
+}
+async function saveNotice(){
+  const title=document.getElementById("noticeTitle").value.trim();
+  const content=document.getElementById("noticeContent").value.trim();
+  if(!title||!content){showMA("noticeAlert","Fill all fields!");return;}
+  await fetch("/api/notices",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,content,category:document.getElementById("noticeCategory").value,priority:document.getElementById("noticePriority").value})});
+  closeModal("notice");toast("Notice posted!","success");loadNotices();
+}
+async function deleteNotice(nid){await fetch(`/api/notices/${nid}`,{method:"DELETE"});toast("Notice deleted","warn");loadNotices();}
+
+// ── VISITORS ──
+async function loadVisitors(){
+  const list=await fetch("/api/visitors").then(r=>r.json());
+  const cont=document.getElementById("visitorsContainer");
+  const empty=document.getElementById("visitorsEmpty");
+  if(!list.length){cont.innerHTML="";empty.style.display="block";return;}
+  empty.style.display="none";
+  cont.innerHTML=list.map(v=>`
+    <div class="visitor-card">
+      <div class="vc-left">
+        <div class="vc-ico">👤</div>
+        <div>
+          <div class="vc-name">${v.visitor_name} <span style="font-size:12px;color:var(--text3)">(${v.visitor_relation})</span></div>
+          <div class="vc-meta">Visiting: ${v.student_name} · Room ${v.room_number} · ${v.purpose}</div>
+          <div class="vc-meta">📞 ${v.visitor_phone} · 🪪 ${v.id_proof} · 🕐 In: ${v.check_in}</div>
+          ${v.check_out?`<div class="vc-meta">🕐 Out: ${v.check_out}</div>`:""}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <span class="badge b-${v.status.toLowerCase().replace(' ','')}">${v.status}</span>
+        ${CU.role==="admin"&&v.status==="Checked In"?`<button class="btn btn-amber btn-sm" onclick="checkoutVisitor('${v.id}')">🚪 Checkout</button>`:""}
+      </div>
+    </div>`).join("");
+}
+async function saveVisitor(){
+  const vname=document.getElementById("vName").value.trim();
+  const vphone=document.getElementById("vPhone").value.trim();
+  const purpose=document.getElementById("vPurpose").value.trim();
+  if(!vname||!vphone||!purpose){showMA("visitorAlert","Fill all required fields!");return;}
+  const data={visitor_name:vname,visitor_relation:document.getElementById("vRelation").value,visitor_phone:vphone,id_proof:document.getElementById("vIdProof").value,purpose};
+  if(CU.role==="admin"){
+    const sid=document.getElementById("visitorStudent").value;
+    const stu=allStudents.find(s=>s.id===sid);
+    data.student_id=sid;data.student_name=stu?.name||"";data.room_number=stu?.room_number||"";
+  }
+  await fetch("/api/visitors",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  closeModal("visitor");toast("Visitor checked in!","success");loadVisitors();loadDashboard();
+}
+async function checkoutVisitor(vid){await fetch(`/api/visitors/${vid}/checkout`,{method:"PUT"});toast("Visitor checked out","warn");loadVisitors();loadDashboard();}
+
+// ── LEAVES ──
+async function loadLeaves(){
+  const list=await fetch("/api/leaves").then(r=>r.json());
+  const cont=document.getElementById("leavesContainer");
+  const empty=document.getElementById("leavesEmpty");
+  if(!list.length){cont.innerHTML="";empty.style.display="block";return;}
+  empty.style.display="none";
+  cont.innerHTML=list.map(l=>`
+    <div class="leave-card">
+      <div class="lc-top">
+        <div>
+          <div class="lc-dates">${l.leave_from} → ${l.leave_to}</div>
+          <div style="font-size:13px;color:var(--text3);margin-top:2px">${l.student_name} · Room ${l.room_number}</div>
+        </div>
+        <span class="badge b-${l.status.toLowerCase()}">${l.status}</span>
+      </div>
+      <div class="lc-reason">${l.reason}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--text3)">
+        <span>📍 ${l.destination}</span>
+        <span>📞 ${l.contact_during_leave}</span>
+        ${l.approved_by?`<span>👤 ${l.approved_by}</span>`:""}
+        ${l.remarks?`<span>💬 ${l.remarks}</span>`:""}
+      </div>
+      ${CU.role==="admin"&&l.status==="Pending"?`<div style="margin-top:10px">
+        <button class="btn btn-amber btn-sm" onclick="openUpdateLeave('${l.id}','${l.student_name}','${l.leave_from}','${l.leave_to}')">📋 Process Leave</button>
+      </div>`:""}
+    </div>`).join("");
+}
+async function saveLeave(){
+  const from=document.getElementById("leaveFrom").value;
+  const to=document.getElementById("leaveTo").value;
+  const reason=document.getElementById("leaveReason").value.trim();
+  const dest=document.getElementById("leaveDest").value.trim();
+  const contact=document.getElementById("leaveContact").value.trim();
+  if(!from||!to||!reason||!dest||!contact){showMA("leaveAlert","Fill all required fields!");return;}
+  const data={leave_from:new Date(from).toLocaleDateString("en-GB"),leave_to:new Date(to).toLocaleDateString("en-GB"),reason,destination:dest,contact_during_leave:contact};
+  const r=await fetch("/api/leaves",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).then(r=>r.json());
+  if(r.ok){closeModal("leave");toast("Leave application submitted!","success");loadLeaves();checkBadges();}
+  else showMA("leaveAlert",r.msg);
+}
+function openUpdateLeave(lid,name,from,to){
+  document.getElementById("updateLId").value=lid;
+  document.getElementById("updateLeaveInfo").innerHTML=`<b style="color:var(--text)">${name}</b> · ${from} to ${to}`;
+  document.getElementById("updateLRemarks").value="";
+  document.getElementById("modal-updateLeave").classList.add("show");
+}
+async function saveUpdateLeave(){
+  const lid=document.getElementById("updateLId").value;
+  await fetch(`/api/leaves/${lid}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:document.getElementById("updateLStatus").value,remarks:document.getElementById("updateLRemarks").value})});
+  closeModal("updateLeave");toast("Leave updated!","success");loadLeaves();checkBadges();
+}
+
+// ── INVENTORY ──
+async function loadInventory(){
+  const list=await fetch("/api/inventory").then(r=>r.json());
+  document.getElementById("invGrid").innerHTML=list.map(item=>{
+    const isLow=item.quantity<=item.min_quantity;
+    const pct=Math.min((item.quantity/Math.max(item.min_quantity*2,1))*100,100);
+    const barColor=isLow?"var(--red)":"var(--teal)";
+    return `<div class="inv-card ${isLow?"low-stock":""}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="inv-name">${item.item_name}</div>
+          <div class="inv-cat">${item.category}</div>
+        </div>
+        ${isLow?`<span class="badge b-overdue">Low</span>`:""}
+      </div>
+      <div class="inv-qty" style="color:${isLow?"var(--red)":"var(--teal3)"}">${item.quantity} <span style="font-size:14px;font-weight:400;color:var(--text3)">${item.unit}</span></div>
+      <div style="font-size:11px;color:var(--text3)">Min: ${item.min_quantity} ${item.unit}</div>
+      <div class="inv-bar-wrap"><div class="inv-bar" style="width:${pct}%;background:${barColor}"></div></div>
+      <div style="display:flex;gap:6px;margin-top:10px">
+        <button class="btn btn-amber btn-sm" onclick="editInv('${item.id}','${item.item_name}','${item.category}',${item.quantity},'${item.unit}',${item.min_quantity},'${item.notes||""}')">✏️ Edit</button>
+      </div>
+    </div>`;}).join("");
+}
+function editInv(id,name,cat,qty,unit,min,notes){
+  document.getElementById("editInvId").value=id;
+  document.getElementById("invModalTitle").textContent="✏️ Edit Inventory";
+  document.getElementById("saveInvBtn").textContent="Save Changes";
+  document.getElementById("invName").value=name;
+  document.getElementById("invCat").value=cat;
+  document.getElementById("invQty").value=qty;
+  document.getElementById("invUnit").value=unit;
+  document.getElementById("invMin").value=min;
+  document.getElementById("invNotes").value=notes;
+  document.getElementById("invAlert").style.display="none";
+  document.getElementById("modal-inventory").classList.add("show");
+}
+async function saveInventory(){
+  const eid=document.getElementById("editInvId").value;
+  const qty=document.getElementById("invQty").value;
+  const name=document.getElementById("invName").value.trim();
+  if(!name||qty===""){showMA("invAlert","Fill required fields!");return;}
+  const data={item_name:name,category:document.getElementById("invCat").value,quantity:qty,unit:document.getElementById("invUnit").value,min_quantity:document.getElementById("invMin").value,notes:document.getElementById("invNotes").value};
+  if(eid) await fetch(`/api/inventory/${eid}`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  else await fetch("/api/inventory",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  closeModal("inventory");toast("Inventory updated!","success");loadInventory();
+}
+
+// ── REPORTS ──
+async function loadReports(){
+  const d=await fetch("/api/reports").then(r=>r.json());
+  document.getElementById("reportStats").innerHTML=`
+    ${sc("rgba(16,185,129,0.1)","💰","₹"+Math.round(d.total_collected),"Fees Collected","total","var(--green)")}
+    ${sc("rgba(239,68,68,0.1)","⏳","₹"+Math.round(d.total_pending),"Pending Dues","amount","var(--red)")}
+    ${sc("rgba(13,148,136,0.1)","🎓",d.total_students,"Active Students","residing","var(--teal3)")}
+    ${sc("rgba(245,158,11,0.1)","📊",d.occupancy_rate+"%","Occupancy Rate","avg","var(--amber2)")}`;
+  const maxR=Math.max(...(d.room_stats||[]).map(s=>s.count),1);
+  document.getElementById("roomTypeChart").innerHTML=(d.room_stats||[]).map(s=>`
+    <div class="rpt-row">
+      <div class="rpt-lbl">${s.room_type}</div>
+      <div class="rpt-track"><div class="rpt-fill" style="width:${(s.count/maxR)*100}%"></div></div>
+      <div class="rpt-val">${s.occupied_count||0}/${s.count}</div>
+    </div>`).join("");
+  const complaintColors={Open:"var(--red)",Resolved:"var(--green)","In Progress":"var(--amber2)"};
+  document.getElementById("complaintChart").innerHTML=(d.complaint_stats||[]).map(s=>`
+    <div class="rpt-row">
+      <div class="rpt-lbl">${s.status}</div>
+      <div class="rpt-track"><div class="rpt-fill" style="width:${s.count>0?100:0}%;background:${complaintColors[s.status]||"var(--teal)"}"></div></div>
+      <div class="rpt-val">${s.count}</div>
+    </div>`).join("");
+  document.getElementById("feeChart").innerHTML=(d.fee_stats||[]).map(s=>`
+    <div class="rpt-row">
+      <div class="rpt-lbl">${s.status}</div>
+      <div class="rpt-track"><div class="rpt-fill" style="width:${s.count>0?100:0}%"></div></div>
+      <div class="rpt-val">₹${Math.round(s.total)}</div>
+    </div>`).join("");
+}
+
+// ── BADGES ──
+async function checkBadges(){
+  if(CU?.role!=="admin") return;
+  const [comp,leaves]=await Promise.all([fetch("/api/complaints").then(r=>r.json()),fetch("/api/leaves").then(r=>r.json())]);
+  const openComp=comp.filter(c=>c.status==="Open").length;
+  const pendLeaves=leaves.filter(l=>l.status==="Pending").length;
+  const cb=document.getElementById("complaintBadge");
+  const lb=document.getElementById("leaveBadge");
+  if(openComp>0){cb.style.display="inline";cb.textContent=openComp;}else cb.style.display="none";
+  if(pendLeaves>0){lb.style.display="inline";lb.textContent=pendLeaves;}else lb.style.display="none";
+}
+
+// ── MODAL UTILS ──
+function openModal(type){
+  if(type==="student") autoFillStudentRoom();
+  if(type==="fee"){ fetch("/api/students").then(r=>r.json()).then(stus=>{allStudents=stus;const sel=document.getElementById("feeStudent");sel.innerHTML=`<option value="">-- Select Student --</option>`+stus.map(s=>`<option value="${s.id}">${s.name} · Room ${s.room_number}</option>`).join("");}); }
+  if(type==="visitor"&&CU.role==="admin"){ fetch("/api/students").then(r=>r.json()).then(stus=>{allStudents=stus;const sel=document.getElementById("visitorStudent");sel.innerHTML=`<option value="">-- Select Student --</option>`+stus.map(s=>`<option value="${s.id}">${s.name} · Room ${s.room_number}</option>`).join("");}); }
+  if(type==="room"){document.getElementById("editRoomId").value="";document.getElementById("saveRoomBtn").textContent="Add Room";document.getElementById("roomAlert").style.display="none";}
+  if(type==="meal"){document.getElementById("editMealId").value="";document.getElementById("mealModalTitle").textContent="🍽️ Add Meal";document.getElementById("saveMealBtn").textContent="Add Meal";document.getElementById("mealDate").valueAsDate=new Date();document.getElementById("mealAlert").style.display="none";}
+  if(type==="inventory"){document.getElementById("editInvId").value="";document.getElementById("invModalTitle").textContent="📦 Add Inventory Item";document.getElementById("saveInvBtn").textContent="Add Item";document.getElementById("invAlert").style.display="none";}
+  document.getElementById("modal-"+type).classList.add("show");
+}
+function closeModal(type){document.getElementById("modal-"+type).classList.remove("show");}
+function filterTbl(tbodyId,val){document.getElementById(tbodyId).querySelectorAll("tr").forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(val.toLowerCase())?"":"none";});}
+function today(){return new Date().toLocaleDateString("en-GB");}
+
+document.querySelectorAll(".modal-ov").forEach(o=>{o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("show");});});
+initApp();
+</script>
+</body>
+</html>
